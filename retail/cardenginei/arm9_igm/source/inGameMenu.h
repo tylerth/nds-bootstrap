@@ -11,7 +11,8 @@ typedef enum {
 	MENU_RAM_DUMP = 4,
 	MENU_OPTIONS = 5,
 	MENU_RAM_VIEWER = 6,
-	MENU_QUIT = 7
+	MENU_QUIT = 7,
+	MENU_PKMN_INFO = 8 // Not in igmText.menu
 } MenuItem;
 
 typedef enum {
@@ -57,6 +58,9 @@ void printDec(int x, int y, u32 val, int digits, FontPalette palette, bool main)
 void printHex(int x, int y, u32 val, u8 bytes, FontPalette palette, bool main);
 
 void clearScreen(bool main);
+
+void mySwiDelay(int delay);
+void waitKeys(u16 keys);
 
 void showException(s32 *expReg);
 

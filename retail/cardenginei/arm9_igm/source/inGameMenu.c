@@ -12,6 +12,7 @@
 #include "locations.h"
 #include "cardengine_header_arm9.h"
 #include "nds_header.h"
+#include "pkmn_reader.h"
 #include "tonccpy.h"
 
 void DC_InvalidateRange(const void *base, u32 size);
@@ -217,7 +218,7 @@ static void printBattery(void) {
 }
 #endif
 
-static void waitKeys(u16 keys) {
+void waitKeys(u16 keys) {
 	// Prevent key repeat for 10 frames
 	for(int i = 0; i < 10 && (KEYS & keys); i++) {
 		while (REG_VCOUNT != 191) mySwiDelay(100);
@@ -470,10 +471,11 @@ static void drawMainMenu(MenuItem *menuItems, int menuItemCount) {
 
 	// Print labels
 	for(int i = 0; i < menuItemCount; i++) {
+		const unsigned char *label = menuItems[i] == MENU_PKMN_INFO ? (const unsigned char *)"PKMN Info..." : igmText.menu[menuItems[i]];
 		if(igmText.rtl)
-			printRight(0x1D, i, igmText.menu[menuItems[i]], FONT_WHITE, false);
+			printRight(0x1D, i, label, FONT_WHITE, false);
 		else
-			print(2, i, igmText.menu[menuItems[i]], FONT_WHITE, false);
+			print(2, i, label, FONT_WHITE, false);
 	}
 
 	// Print info
@@ -918,7 +920,7 @@ u32 inGameMenu(s32 *mainScreen, u32 consoleModel, s32 *exceptionRegisters) {
 	// Let ARM7 know the menu loaded
 	sharedAddr[5] = 0x59444552; // 'REDY'
 
-	MenuItem menuItems[8];
+	MenuItem menuItems[9];
 	int menuItemCount = 0;
 	if(!exception)
 		menuItems[menuItemCount++] = MENU_EXIT;
@@ -930,6 +932,10 @@ u32 inGameMenu(s32 *mainScreen, u32 consoleModel, s32 *exceptionRegisters) {
 	if(!exception)
 		menuItems[menuItemCount++] = MENU_OPTIONS;
 	menuItems[menuItemCount++] = MENU_RAM_VIEWER;
+	#ifndef B4DS
+	if(!exception && pkmnSupported())
+		menuItems[menuItemCount++] = MENU_PKMN_INFO;
+	#endif
 	menuItems[menuItemCount++] = MENU_QUIT;
 
 	if(exception) {
@@ -1019,6 +1025,11 @@ u32 inGameMenu(s32 *mainScreen, u32 consoleModel, s32 *exceptionRegisters) {
 				case MENU_RAM_VIEWER:
 					ramViewer();
 					break;
+				#ifndef B4DS
+				case MENU_PKMN_INFO:
+					pkmnInfo();
+					break;
+				#endif
 				case MENU_QUIT:
 					if (boolQuestion(igmText.quitGameMessage)) {
 						res = 0x54495845; // EXIT
