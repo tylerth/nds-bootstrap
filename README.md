@@ -26,6 +26,42 @@ nds-bootstrap also supports many homebrew applications, including games like DSc
 
 B4DS mode (a result of running nds-bootstrap on DS-mode flashcards with locked SCFG or DS Phat/Lite) supports most (if not all) DS ROMs of which are supported on DSi/3DS. Some DSiWare ROMs are also supported (see [this list for which ones are supported](https://github.com/DS-Homebrew/TWiLightMenu/blob/master/universal/include/compatibleDSiWareMap.h)).
 
+# PKMN Info
+
+This fork adds a **PKMN Info** page to the in-game menu (<kbd>L</kbd> + <kbd>Down</kbd> + <kbd>Select</kbd>) for the Gen 4 and 5 Pokémon games. It reads the game's memory while the game is paused, and never writes to it.
+
+**Supported games (US versions):** Diamond, Pearl, Platinum, HeartGold, SoulSilver, Black, White, Black 2 and White 2. The menu entry only appears while one of these is running.
+
+## Features
+
+- Shows the enemy in battle, your party, and all of your PC boxes from anywhere in the game
+- Opens on the enemy in battle, or on the Pokémon that's highlighted on the party screen or in the PC
+- For each Pokémon:
+   - Name, Pokédex number, gender, nature, ability and shiny status
+   - Level (except in boxes)
+   - IVs, and Hidden Power type and power
+   - Held item, by name for items that wild Pokémon can hold and by ID number for the rest
+   - EVs and friendship (your own Pokémon only)
+   - PID
+- For eggs: the species inside, about how many steps are left, IVs, nature, ability, gender, and whether it'll be shiny if you hatch it
+- RNG tools: the current PRNG seed, a seed snapshot that's kept when the menu is closed, and the number of advances since the snapshot
+
+## Controls
+
+| Button | Action |
+|---|---|
+| <kbd>Left</kbd> / <kbd>Right</kbd> | Previous or next Pokémon |
+| <kbd>Up</kbd> / <kbd>Down</kbd> | Change box |
+| <kbd>Select</kbd> | Switch between enemy, party and boxes |
+| <kbd>Y</kbd> | Take a seed snapshot |
+| <kbd>B</kbd> | Back to the menu |
+
+## Limitations
+
+- Only works with games loaded through nds-bootstrap on a DSi or 3DS, not with physical cartridges or in B4DS mode
+- Characters outside of basic English letters, numbers and punctuation are shown as `?` in names
+- Moves, stats and the initial seed aren't shown
+
 # Compiling
 
 If your goal is to get a build of the latest commit, you will need to install devkitARM with the necessary Nintendo DS development libraries. Also, if you push your commits to a GitHub fork, you can have GitHub Actions run on every commit that way.
