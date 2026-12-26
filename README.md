@@ -38,6 +38,7 @@ This fork adds a **PKMN Info** page to the in-game menu (<kbd>L</kbd> + <kbd>Dow
 - Opens on the enemy in battle, or on the Pokémon that's highlighted on the party screen or in the PC
 - For each Pokémon:
    - Name, Pokédex number, gender, nature, ability and shiny status
+   - An **(H)** after the ability if it's a hidden ability (Gen 5 only)
    - Level (except in boxes)
    - IVs, and Hidden Power type and power
    - Held item, by name for items that wild Pokémon can hold and by ID number for the rest

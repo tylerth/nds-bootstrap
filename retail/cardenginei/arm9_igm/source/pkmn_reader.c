@@ -283,8 +283,8 @@ static int printNum(int x, int y, u32 val) {
 	return x + digits;
 }
 
-// Prints an entry of a list from pkmn_names.h
-static void printName(int x, int y, const u8 *names, int index) {
+// Prints an entry of a list from pkmn_names.h, returns the x position after it
+static int printName(int x, int y, const u8 *names, int index) {
 	bool upper = true;
 	for (int bit = 0; index >= 0; bit += 5) {
 		const int c = ((names[bit / 8] | names[bit / 8 + 1] << 8) >> (bit % 8)) & 31;
@@ -295,6 +295,7 @@ static void printName(int x, int y, const u8 *names, int index) {
 			upper = c == 27 || c == 28;
 		}
 	}
+	return x;
 }
 
 static unsigned char toAscii(u16 c, bool gen5) {
@@ -321,6 +322,7 @@ typedef struct {
 	u16 species;
 	u16 item;
 	u8 ability;
+	bool hiddenAbility;
 	u8 gender; // 0: male, 1: female, 2: none
 	u8 level;
 	u8 nature;
@@ -377,6 +379,7 @@ static bool readPkmn(u32 mon, bool gen5, bool inBox, PkmnInfo *info) {
 	info->item = a[1];
 	info->otId = a[2] | (u32)a[3] << 16;
 	info->ability = a[6] >> 8;
+	info->hiddenAbility = gen5 && (b[13] & BIT(0));
 	info->friendship = a[6];
 	info->egg = b[9] & BIT(14);
 	for (int i = 0; i < 6; i++)
@@ -451,10 +454,10 @@ static void drawPkmn(const PkmnInfo *info, u32 trainerId, bool owned) {
 	printLabel(7, "Nature");
 	printName(14, 7, natureNames, info->nature);
 	printLabel(8, "Ability");
-	if (info->ability < ABILITY_COUNT)
-		printName(14, 8, abilityNames, info->ability);
-	else
-		printNum(14, 8, info->ability);
+	const int abilityEnd = info->ability < ABILITY_COUNT ? printName(14, 8, abilityNames, info->ability)
+		: printNum(14, 8, info->ability);
+	if (info->hiddenAbility)
+		printStr(abilityEnd + 1, 8, "(H)");
 
 	// Eggs get the ID of who hatches them
 	const u32 otId = info->egg ? trainerId : info->otId;
